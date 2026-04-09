@@ -1,6 +1,6 @@
 services:
   postgres:
-    container_name: agent-rag-postgres
+    container_name: Agentic_RAG-postgres
     image: postgres:15
     environment:
       POSTGRES_DB: langchain_app
@@ -17,7 +17,7 @@ services:
       retries: 10
 
   redis:
-    container_name: agent-rag-redis
+    container_name: Agentic_RAG-redis
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
     ports:

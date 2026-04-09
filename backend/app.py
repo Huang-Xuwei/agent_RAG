@@ -17,7 +17,7 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="agent_RAG API")
+    app = FastAPI(title="Agentic_RAG API")
 
     @app.on_event("startup")
     async def _startup_init_db():

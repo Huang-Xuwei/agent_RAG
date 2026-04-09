@@ -1,6 +1,6 @@
-# agent_RAG
+# Agentic_RAG
 
-`agent_RAG` 是一个基于 `FastAPI + LangChain + Milvus + PostgreSQL + Redis + Vue 3` 的本地知识库问答项目，支持文档上传、分层分块、向量检索、Auto-merging、流式对话和 LangSmith 评测。
+`Agentic_RAG` 是一个基于 `FastAPI + LangChain + Milvus + PostgreSQL + Redis + Vue 3` 的本地知识库问答项目，支持文档上传、分层分块、向量检索、Auto-merging、流式对话和 LangSmith 评测。
 
 ## 核心能力
 
@@ -106,7 +106,7 @@ docker compose up -d postgres redis etcd minio standalone
 $env:LANGSMITH_API_KEY="your_langsmith_key"
 $env:LANGSMITH_TRACING="true"
 $env:LANGSMITH_ENDPOINT="https://api.smith.langchain.com"
-$env:LANGSMITH_PROJECT="agent_RAG-Eval"
+$env:LANGSMITH_PROJECT="Agentic_RAG-Eval"
 
 python test_langsmith_eval.py
 ```

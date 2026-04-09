@@ -3,9 +3,9 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent_RAG"
+name = "Agentic_RAG"
 version = "0.1.0"
-description = "A FastAPI-based agentic RAG assistant with hierarchical chunking and LangSmith evaluation."
+description = "A FastAPI-based Agentic_RAG assistant with hierarchical chunking and LangSmith evaluation."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

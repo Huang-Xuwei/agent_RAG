@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>agent_RAG</title>
+    <title>Agentic_RAG</title>
     <link rel="stylesheet" href="style.css">
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Zcool+KuaiLe&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="logo-icon">AR</div>
-                <h2>agent_RAG</h2>
+                <h2>Agentic_RAG</h2>
             </div>
             <nav class="sidebar-nav">
                 <button @click="handleNewChat" :class="['nav-btn', {active: activeNav === 'newChat'}]">
@@ -54,7 +54,7 @@
         <!-- Main Chat Area -->
         <main class="main-content">
             <div v-if="!isAuthenticated" class="auth-panel">
-                <h2>{{ authMode === 'login' ? '登录 agent_RAG' : '注册 agent_RAG' }}</h2>
+                <h2>{{ authMode === 'login' ? '登录 Agentic_RAG' : '注册 Agentic_RAG' }}</h2>
                 <p>登录后即可使用聊天和历史记录；管理员可管理文档知识库。</p>
                 <div class="auth-form">
                     <input v-model="authForm.username" type="text" placeholder="用户名" />
@@ -193,7 +193,7 @@
                 <header class="chat-header">
                     <div class="header-info">
                         <div class="status-dot"></div>
-                        <span>agent_RAG 在线中...</span>
+                        <span>Agentic_RAG 在线中...</span>
                     </div>
                     <div class="header-actions">
                         <button class="icon-btn" title="更多"><i class="fas fa-ellipsis-h"></i></button>
@@ -203,7 +203,7 @@
                 <div class="chat-container" ref="chatContainer">
                 <div v-if="messages.length === 0" class="welcome-screen">
                     <div class="big-avatar">AR</div>
-                    <h3>你好，我是 agent_RAG</h3>
+                    <h3>你好，我是 Agentic_RAG</h3>
                     <p>我可以帮你做知识库问答、文档检索、评测与常规对话。</p>
                 </div>
                 
