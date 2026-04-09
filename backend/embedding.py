@@ -2,6 +2,8 @@
 import os
 import re
 import math
+import hashlib
+import time
 import requests
 from collections import Counter
 from dotenv import load_dotenv
@@ -13,9 +15,13 @@ class EmbeddingService:
     """文本向量化服务 - 支持密集向量和稀疏向量"""
 
     def __init__(self):
-        self.base_url = os.getenv("BASE_URL")
-        self.embedder = os.getenv("EMBEDDER")
-        self.api_key = os.getenv("ARK_API_KEY")
+        self.base_url = os.getenv("EMBEDDING_BASE_URL") or os.getenv("BASE_URL")
+        self.embedder = os.getenv("EMBEDDING_MODEL") or os.getenv("EMBEDDER")
+        self.api_key = os.getenv("EMBEDDING_API_KEY") or os.getenv("ARK_API_KEY")
+        self.local_embed_dim = int(os.getenv("EMBEDDING_DIM", "2560"))
+        self.remote_batch_size = max(1, int(os.getenv("EMBEDDING_BATCH_SIZE", "10")))
+        self.remote_max_retries = max(1, int(os.getenv("EMBEDDING_MAX_RETRIES", "3")))
+        self.allow_local_fallback = os.getenv("ALLOW_LOCAL_EMBED_FALLBACK", "true").lower() != "false"
         
         # BM25 参数
         self.k1 = 1.5  # 词频饱和参数
@@ -36,6 +42,21 @@ class EmbeddingService:
         :param texts: 待转换的文本列表（支持批量）
         :return: 向量列表
         """
+        if not self.base_url or not self.embedder or not self.api_key or self.embedder == "local-hash-embedding":
+            return self.get_local_embeddings(texts)
+
+        try:
+            vectors: list[list[float]] = []
+            for start in range(0, len(texts), self.remote_batch_size):
+                batch = texts[start:start + self.remote_batch_size]
+                vectors.extend(self._request_remote_embeddings(batch))
+            return vectors
+        except Exception as e:
+            if self.allow_local_fallback:
+                return self.get_local_embeddings(texts)
+            raise Exception(f"嵌入 API 调用失败: {str(e)}")
+
+    def _request_remote_embeddings(self, texts: list[str]) -> list[list[float]]:
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json"
@@ -45,14 +66,57 @@ class EmbeddingService:
             "input": texts,
             "encoding_format": "float"
         }
+        if os.getenv("EMBEDDING_DIM"):
+            data["dimensions"] = self.local_embed_dim
 
-        try:
-            response = requests.post(f"{self.base_url}/embeddings", headers=headers, json=data)
-            response.raise_for_status()
-            result = response.json()
-            return [item["embedding"] for item in result["data"]]
-        except Exception as e:
-            raise Exception(f"嵌入 API 调用失败: {str(e)}")
+        last_error = None
+        for attempt in range(1, self.remote_max_retries + 1):
+            try:
+                response = requests.post(
+                    f"{self.base_url.rstrip('/')}/embeddings",
+                    headers=headers,
+                    json=data,
+                    timeout=60,
+                )
+                if not response.ok:
+                    detail = response.text.strip()
+                    if len(detail) > 500:
+                        detail = detail[:500] + "..."
+                    raise Exception(f"HTTP {response.status_code}: {detail}")
+
+                result = response.json()
+                return [item["embedding"] for item in result["data"]]
+            except Exception as exc:
+                last_error = exc
+                if attempt >= self.remote_max_retries:
+                    break
+                time.sleep(min(2 * attempt, 5))
+
+        raise last_error if last_error else Exception("embedding_request_failed")
+
+    def _token_to_index(self, token: str) -> int:
+        digest = hashlib.sha256(token.encode("utf-8")).digest()
+        return int.from_bytes(digest[:8], "big") % self.local_embed_dim
+
+    def get_local_embeddings(self, texts: list[str]) -> list[list[float]]:
+        vectors = []
+        for text in texts:
+            vector = [0.0] * self.local_embed_dim
+            tokens = self.tokenize(text)
+            if not tokens:
+                vectors.append(vector)
+                continue
+
+            tf = Counter(tokens)
+            for token, freq in tf.items():
+                idx = self._token_to_index(token)
+                vector[idx] += 1.0 + math.log(freq)
+
+            norm = math.sqrt(sum(value * value for value in vector))
+            if norm > 0:
+                vector = [value / norm for value in vector]
+            vectors.append(vector)
+        return vectors
 
     def tokenize(self, text: str) -> list[str]:
         """

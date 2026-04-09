@@ -1,7 +1,11 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "SuperMew"
+name = "agent_RAG"
 version = "0.1.0"
-description = "Add your description here"
+description = "A FastAPI-based agentic RAG assistant with hierarchical chunking and LangSmith evaluation."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -38,3 +42,6 @@ study = [
     "chromadb>=0.5.5",
     "bilibili-api-python>=17.0.0",
 ]
+
+[tool.setuptools]
+py-modules = []

@@ -1,5 +1,6 @@
 from typing import Literal, TypedDict, List, Optional
 import os
+import re
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 from langgraph.graph import StateGraph, END
@@ -88,6 +89,55 @@ class RAGState(TypedDict):
     rag_trace: Optional[dict]
 
 
+def _extract_text_content(response) -> str:
+    content = getattr(response, "content", response)
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                text = item.get("text")
+                if text:
+                    parts.append(str(text))
+        return "\n".join(parts).strip()
+    return str(content).strip()
+
+
+def _invoke_grade_score(grader, prompt: str) -> str:
+    response = grader.invoke(
+        [
+            {
+                "role": "user",
+                "content": (
+                    f"{prompt}\n\n"
+                    "Reply with exactly one word only: yes or no."
+                ),
+            }
+        ]
+    )
+    text = _extract_text_content(response).lower()
+    match = re.search(r"\b(yes|no)\b", text)
+    return match.group(1) if match else "no"
+
+
+def _invoke_rewrite_strategy(router, question: str) -> str:
+    prompt = (
+        "Please choose the best query expansion strategy for the user question.\n"
+        "Only output one token from: step_back, hyde, complex.\n"
+        "- step_back: specific names, dates, code, or details that benefit from a higher-level abstraction first.\n"
+        "- hyde: vague, conceptual, explanatory, or definition-style questions.\n"
+        "- complex: multi-step questions that need decomposition or synthesis.\n"
+        f"User question: {question}"
+    )
+    response = router.invoke([{"role": "user", "content": prompt}])
+    text = _extract_text_content(response).lower()
+    match = re.search(r"\b(step_back|hyde|complex)\b", text)
+    return match.group(1) if match else "step_back"
+
+
 def _format_docs(docs: List[dict]) -> str:
     if not docs:
         return ""
@@ -170,10 +220,7 @@ def grade_documents_node(state: RAGState) -> RAGState:
     question = state["question"]
     context = state.get("context", "")
     prompt = GRADE_PROMPT.format(question=question, context=context)
-    response = grader.with_structured_output(GradeDocuments).invoke(
-        [{"role": "user", "content": prompt}]
-    )
-    score = (response.binary_score or "").strip().lower()
+    score = _invoke_grade_score(grader, prompt)
     route = "generate_answer" if score == "yes" else "rewrite_question"
     if route == "generate_answer":
         emit_rag_step("✅", "文档相关性评估通过", f"评分: {score}")
@@ -203,10 +250,7 @@ def rewrite_question_node(state: RAGState) -> RAGState:
             f"用户问题：{question}"
         )
         try:
-            decision = router.with_structured_output(RewriteStrategy).invoke(
-                [{"role": "user", "content": prompt}]
-            )
-            strategy = decision.strategy
+            strategy = _invoke_rewrite_strategy(router, question)
         except Exception:
             strategy = "step_back"
 

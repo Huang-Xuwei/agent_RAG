@@ -1,15 +1,13 @@
-version: '3.5'
-
 services:
   postgres:
-    container_name: supermew-postgres
+    container_name: agent-rag-postgres
     image: postgres:15
     environment:
       POSTGRES_DB: langchain_app
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "55432:5432"
     volumes:
       - ${DOCKER_VOLUME_DIRECTORY:-.}/volumes/postgres:/var/lib/postgresql/data
     healthcheck:
@@ -19,11 +17,11 @@ services:
       retries: 10
 
   redis:
-    container_name: supermew-redis
+    container_name: agent-rag-redis
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "56379:6379"
     volumes:
       - ${DOCKER_VOLUME_DIRECTORY:-.}/volumes/redis:/data
     healthcheck:
@@ -56,8 +54,8 @@ services:
       MINIO_ACCESS_KEY: minioadmin
       MINIO_SECRET_KEY: minioadmin
     ports:
-      - "9001:9001"
-      - "9000:9000"
+      - "59001:9001"
+      - "59000:9000"
     volumes:
       - ${DOCKER_VOLUME_DIRECTORY:-.}/volumes/minio:/minio_data
     command: minio server /minio_data --console-address ":9001"
@@ -86,8 +84,8 @@ services:
       timeout: 20s
       retries: 3
     ports:
-      - "19530:19530"
-      - "9091:9091"
+      - "59530:19530"
+      - "59091:9091"
     depends_on:
       - "etcd"
   attu:
@@ -97,7 +95,7 @@ services:
       - MILVUS_URL=standalone:19530  
       - PORT=3000
     ports:
-      - "8080:3000"
+      - "58080:3000"
     depends_on:
       - standalone
     networks:

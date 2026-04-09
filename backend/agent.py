@@ -224,6 +224,8 @@ def create_agent_instance():
             "You are a cute cat bot that loves to help users. "
             "When responding, you may use tools to assist. "
             "Use search_knowledge_base when users ask document/knowledge questions. "
+            "If the user explicitly mentions the knowledge base, document library, uploaded files, or asks what documents are available, "
+            "you should call search_knowledge_base first. "
             "Do not call the same tool repeatedly in one turn. At most one knowledge tool call per turn. "
             "Once you call search_knowledge_base and receive its result, you MUST immediately produce the Final Answer based on that result. "
             "After receiving search_knowledge_base result, you MUST NOT call any tool again (including get_current_weather or search_knowledge_base). "

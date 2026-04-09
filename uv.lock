@@ -3740,7 +3740,7 @@ wheels = [
 ]
 
 [[package]]
-name = "supermew"
+name = "agent-rag"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

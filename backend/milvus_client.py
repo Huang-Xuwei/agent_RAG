@@ -22,11 +22,13 @@ class MilvusManager:
             self.client = MilvusClient(uri=self.uri)
         return self.client
 
-    def init_collection(self, dense_dim: int = 2560):
+    def init_collection(self, dense_dim: int | None = None):
         """
         初始化 Milvus 集合 - 同时支持密集向量和稀疏向量
         :param dense_dim: 密集向量维度
         """
+        dense_dim = dense_dim or int(os.getenv("EMBEDDING_DIM", "2560"))
+        text_max_length = int(os.getenv("MILVUS_TEXT_MAX_LENGTH", "2000"))
         client = self._get_client()
         if not client.has_collection(self.collection_name):
             schema = client.create_schema(auto_id=True, enable_dynamic_field=True)
@@ -41,7 +43,7 @@ class MilvusManager:
             schema.add_field("sparse_embedding", DataType.SPARSE_FLOAT_VECTOR)
             
             # 文本和元数据字段
-            schema.add_field("text", DataType.VARCHAR, max_length=2000)
+            schema.add_field("text", DataType.VARCHAR, max_length=text_max_length)
             schema.add_field("filename", DataType.VARCHAR, max_length=255)
             schema.add_field("file_type", DataType.VARCHAR, max_length=50)
             schema.add_field("file_path", DataType.VARCHAR, max_length=1024)

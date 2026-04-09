@@ -9,6 +9,7 @@ wheels/
 # Virtual environments
 .venv
 .env    
+.env.local
 
 #docker files
 volumes/
@@ -16,3 +17,11 @@ volumes/
 # OS files
 .DS_Store
 data/
+
+# Local runtime artifacts
+*.log
+backend_python.out.log
+backend_python.err.log
+SUPERMEW_PROJECT_ANALYSIS.md
+criminal_law_source.docx
+sample_upload.xlsx
